@@ -4,7 +4,7 @@ The sharable.link host serves the page with a Permissions-Policy that turns the
 microphone off, so this copy lives on GitHub Pages where "Listen for tempo" works.
 The small script sharable.link appends before </body> is removed.
 """
-import json, os, pathlib, re, sys, urllib.request
+import json, os, pathlib, re, shutil, sys, urllib.request
 
 SRC = "https://p5069198b3537d774ca7c6118.pages.sharablelink.com/gh3l3hsd"
 
@@ -27,8 +27,19 @@ if key:
     print("Shared search key built in.")
 else:
     print("No YT_KEY secret, so the page has no shared search key.")
+# The picture chat apps show when the link is shared. They need a public address.
+SITE = "https://mucciibomi.github.io/resident-hook/"
+card = (
+    '<meta property="og:url" content="' + SITE + '">'
+    '<meta property="og:image" content="' + SITE + 'share.png">'
+    '<meta property="og:image:width" content="1200">'
+    '<meta property="og:image:height" content="630">'
+    '<meta name="twitter:card" content="summary_large_image">'
+)
+html = html.replace("</head>", card + "</head>", 1)
 out = pathlib.Path("site")
 out.mkdir(exist_ok=True)
+shutil.copy(pathlib.Path(__file__).with_name("share.png"), out / "share.png")
 (out / "index.html").write_text(html, encoding="utf-8")
 (out / ".nojekyll").write_text("")
 print("index.html:", len(html), "characters")
